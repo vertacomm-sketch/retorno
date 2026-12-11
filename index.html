@@ -4,7 +4,7 @@
 <style>body{font-family:system-ui,sans-serif;background:#F4F6F7;color:#1B2630;display:grid;place-items:center;min-height:100vh;margin:0}main{background:#fff;padding:32px 36px;border-radius:14px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(27,38,48,.08)}p{color:#5B6B75}</style>
 </head><body><main><h1 style="font-size:20px">Conectando o Google Drive…</h1><p id="msg">Você será levado de volta à plataforma.</p></main>
 <script>
-// Página de retorno do Google (OAuth) da Plataforma de Mandato · Vérta Comunicação.
+// Página de retorno do login do Google e do Instagram (OAuth) da Plataforma de Mandato · Vérta Comunicação.
 // Recebe a resposta do Google e repassa apenas "code", "state" e "error" para a plataforma de origem,
 // que vem dentro do "state". Só repassa para os domínios da lista abaixo. Não guarda nada.
 // Por que existe: a hospedagem das plataformas (ModSecurity) bloqueia o parâmetro iss=https://... que o Google envia.
@@ -24,6 +24,7 @@ var PERMITIDOS = [
   if (!ok) { msg.textContent = 'Endereço de retorno não reconhecido. Volte à plataforma e tente conectar de novo.'; return; }
   var p = new URLSearchParams();
   ['code', 'state', 'error'].forEach(function (k) { if (q.get(k)) p.set(k, q.get(k)); });
-  location.replace(u.origin + u.pathname.replace(/\/$/, '') + '/admin/google/retorno?' + p.toString());
+  var servico = partes[3] === 'instagram' ? 'instagram' : 'google';
+  location.replace(u.origin + u.pathname.replace(/\/$/, '') + '/admin/' + servico + '/retorno?' + p.toString());
 })();
 </script></body></html>
