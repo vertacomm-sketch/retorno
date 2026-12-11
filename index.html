@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Conectando… · Plataforma de Mandato</title>
+<style>body{font-family:system-ui,sans-serif;background:#F4F6F7;color:#1B2630;display:grid;place-items:center;min-height:100vh;margin:0}main{background:#fff;padding:32px 36px;border-radius:14px;max-width:420px;text-align:center;box-shadow:0 10px 30px rgba(27,38,48,.08)}p{color:#5B6B75}</style>
+</head><body><main><h1 style="font-size:20px">Conectando o Google Drive…</h1><p id="msg">Você será levado de volta à plataforma.</p></main>
+<script>
+// Página de retorno do Google (OAuth) da Plataforma de Mandato · Vérta Comunicação.
+// Recebe a resposta do Google e repassa apenas "code", "state" e "error" para a plataforma de origem,
+// que vem dentro do "state". Só repassa para os domínios da lista abaixo. Não guarda nada.
+// Por que existe: a hospedagem das plataformas (ModSecurity) bloqueia o parâmetro iss=https://... que o Google envia.
+var PERMITIDOS = [
+  'vertapolitica.com.br',          // a central e qualquer subdomínio
+  'rodrigodorivalgomes.com.br'
+  // novos clientes: acrescente aqui o domínio do site do mandato
+];
+(function () {
+  var q = new URLSearchParams(location.search), msg = document.getElementById('msg');
+  history.replaceState(null, '', location.pathname);
+  var estado = q.get('state') || '', partes = estado.split(':');
+  var destino = '';
+  try { destino = atob((partes[2] || '').replace(/-/g, '+').replace(/_/g, '/')); } catch (e) {}
+  var u; try { u = new URL(destino); } catch (e) { u = null; }
+  var ok = u && u.protocol === 'https:' && !u.username && PERMITIDOS.some(function (d) { return u.hostname === d || u.hostname.slice(-(d.length + 1)) === '.' + d; });
+  if (!ok) { msg.textContent = 'Endereço de retorno não reconhecido. Volte à plataforma e tente conectar de novo.'; return; }
+  var p = new URLSearchParams();
+  ['code', 'state', 'error'].forEach(function (k) { if (q.get(k)) p.set(k, q.get(k)); });
+  location.replace(u.origin + u.pathname.replace(/\/$/, '') + '/admin/google/retorno?' + p.toString());
+})();
+</script></body></html>
